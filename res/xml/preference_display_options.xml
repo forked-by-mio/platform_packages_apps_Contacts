@@ -29,8 +29,7 @@
     <Preference
         android:icon="@null"
         android:key="defaultAccount"
-        android:title="@string/default_editor_account"
-        android:dialogTitle="@string/default_editor_account" />
+        android:title="@string/default_editor_account" />
 
     <Preference
         android:icon="@null"

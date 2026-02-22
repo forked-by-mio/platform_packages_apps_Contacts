@@ -115,7 +115,7 @@
     <string name="groupSomeContactsNoPhonesToast" msgid="2454029254458875746">"بعض جهات الاتصال ليست لديها أرقام هواتف."</string>
     <string name="menu_sendEmailOption" msgid="8600335923636486825">"إرسال رسالة إلكترونية"</string>
     <string name="menu_sendMessageOption" msgid="8051852013078110910">"إرسال رسالة"</string>
-    <string name="pickerSelectContactsActivityTitle" msgid="8265907544009447967">"اختيار جهات الاتصال"</string>
+    <string name="pickerSelectContactsActivityTitle" msgid="8265907544009447967">"يُرجى اختيار جهات الاتصال"</string>
     <string name="send_to_selection" msgid="3655197947726443720">"إرسال"</string>
     <string name="listFoundAllContactsZero" msgid="1933842282916988563">"ليست هناك جهات اتصال"</string>
     <string name="add_contact_dlg_message_fmt" msgid="7498024710169591375">"هل ترغب في إضافة \"<xliff:g id="EMAIL">%s</xliff:g>\" إلى جهات الاتصال؟"</string>
@@ -439,7 +439,7 @@
     <string name="activity_title_contacts_filter" msgid="6340531582631006680">"جهات الاتصال المعروضة"</string>
     <string name="custom_list_filter" msgid="2544327670202891979">"تخصيص العرض"</string>
     <string name="menu_custom_filter_save" msgid="2412959737200856930">"حفظ"</string>
-    <string name="hint_findContacts" msgid="5554298639062659655">"البحث في قائمة جهات الاتصال"</string>
+    <string name="hint_findContacts" msgid="5554298639062659655">"البحث في جهات الاتصال"</string>
     <string name="contactsFavoritesLabel" msgid="8339645684721732714">"المفضلة"</string>
     <string name="menu_import" msgid="2206768098740726906">"استيراد"</string>
     <string name="menu_export" msgid="1217402092617629429">"تصدير"</string>

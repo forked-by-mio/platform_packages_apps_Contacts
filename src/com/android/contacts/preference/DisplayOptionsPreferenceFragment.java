@@ -16,7 +16,6 @@
 
 package com.android.contacts.preference;
 
-import android.accounts.Account;
 import android.app.Activity;
 import android.app.LoaderManager;
 import android.content.BroadcastReceiver;
@@ -26,14 +25,11 @@ import android.content.CursorLoader;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.Loader;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.icu.text.MessageFormat;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.StrictMode;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
 import android.provider.BlockedNumberContract;
@@ -41,8 +37,6 @@ import android.provider.ContactsContract.Contacts;
 import android.provider.ContactsContract.DisplayNameSources;
 import android.provider.ContactsContract.Profile;
 import android.provider.ContactsContract.Settings;
-import com.google.android.material.snackbar.Snackbar;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import android.telecom.TelecomManager;
 import android.telephony.TelephonyManager;
 import android.text.BidiFormatter;
@@ -52,6 +46,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ListView;
+
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.android.contacts.ContactsUtils;
 import com.android.contacts.R;
@@ -71,15 +67,15 @@ import com.android.contacts.util.AccountFilterUtil;
 import com.android.contacts.util.ImplicitIntentsUtil;
 import com.android.contactsbind.HelpUtils;
 
+import com.google.android.material.snackbar.Snackbar;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * This fragment shows the preferences for "display options"
- */
+/** This fragment shows the preferences for "display options" */
 public class DisplayOptionsPreferenceFragment extends PreferenceFragment
         implements Preference.OnPreferenceClickListener, AccountsLoader.AccountsListener {
 
@@ -104,43 +100,37 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
     private static final int LOADER_PROFILE = 0;
     private static final int LOADER_ACCOUNTS = 1;
 
-    /**
-     * Callbacks for hosts of the {@link DisplayOptionsPreferenceFragment}.
-     */
-    public interface ProfileListener  {
-        /**
-         * Invoked after profile has been loaded.
-         */
+    /** Callbacks for hosts of the {@link DisplayOptionsPreferenceFragment}. */
+    public interface ProfileListener {
+        /** Invoked after profile has been loaded. */
         void onProfileLoaded(Cursor data);
     }
 
-    /**
-     * The projections that are used to obtain user profile
-     */
+    /** The projections that are used to obtain user profile */
     public static class ProfileQuery {
-        /**
-         * Not instantiable.
-         */
+        /** Not instantiable. */
         private ProfileQuery() {}
 
-        private static final String[] PROFILE_PROJECTION_PRIMARY = new String[] {
-                Contacts._ID,                           // 0
-                Contacts.DISPLAY_NAME_PRIMARY,          // 1
-                Contacts.IS_USER_PROFILE,               // 2
-                Contacts.DISPLAY_NAME_SOURCE,           // 3
-        };
+        private static final String[] PROFILE_PROJECTION_PRIMARY =
+                new String[] {
+                    Contacts._ID, // 0
+                    Contacts.DISPLAY_NAME_PRIMARY, // 1
+                    Contacts.IS_USER_PROFILE, // 2
+                    Contacts.DISPLAY_NAME_SOURCE, // 3
+                };
 
-        private static final String[] PROFILE_PROJECTION_ALTERNATIVE = new String[] {
-                Contacts._ID,                           // 0
-                Contacts.DISPLAY_NAME_ALTERNATIVE,      // 1
-                Contacts.IS_USER_PROFILE,               // 2
-                Contacts.DISPLAY_NAME_SOURCE,           // 3
-        };
+        private static final String[] PROFILE_PROJECTION_ALTERNATIVE =
+                new String[] {
+                    Contacts._ID, // 0
+                    Contacts.DISPLAY_NAME_ALTERNATIVE, // 1
+                    Contacts.IS_USER_PROFILE, // 2
+                    Contacts.DISPLAY_NAME_SOURCE, // 3
+                };
 
-        public static final int CONTACT_ID               = 0;
-        public static final int CONTACT_DISPLAY_NAME     = 1;
-        public static final int CONTACT_IS_USER_PROFILE  = 2;
-        public static final int DISPLAY_NAME_SOURCE      = 3;
+        public static final int CONTACT_ID = 0;
+        public static final int CONTACT_DISPLAY_NAME = 1;
+        public static final int CONTACT_IS_USER_PROFILE = 2;
+        public static final int DISPLAY_NAME_SOURCE = 3;
     }
 
     private String mNewLocalProfileExtra;
@@ -161,27 +151,26 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
     private final LoaderManager.LoaderCallbacks<Cursor> mProfileLoaderListener =
             new LoaderManager.LoaderCallbacks<Cursor>() {
 
-        @Override
-        public CursorLoader onCreateLoader(int id, Bundle args) {
-            final CursorLoader loader = createCursorLoader(getContext());
-            loader.setUri(Profile.CONTENT_URI);
-            loader.setProjection(getProjection(getContext()));
-            return loader;
-        }
+                @Override
+                public CursorLoader onCreateLoader(int id, Bundle args) {
+                    final CursorLoader loader = createCursorLoader(getContext());
+                    loader.setUri(Profile.CONTENT_URI);
+                    loader.setProjection(getProjection(getContext()));
+                    return loader;
+                }
 
-        @Override
-        public void onLoadFinished(Loader<Cursor> loader, Cursor data) {
-            if (mListener != null) {
-                mListener.onProfileLoaded(data);
-            }
-        }
+                @Override
+                public void onLoadFinished(Loader<Cursor> loader, Cursor data) {
+                    if (mListener != null) {
+                        mListener.onProfileLoaded(data);
+                    }
+                }
 
-        public void onLoaderReset(Loader<Cursor> loader) {
-        }
-    };
+                public void onLoaderReset(Loader<Cursor> loader) {}
+            };
 
-    public static DisplayOptionsPreferenceFragment newInstance(String newLocalProfileExtra,
-            boolean areContactsAvailable) {
+    public static DisplayOptionsPreferenceFragment newInstance(
+            String newLocalProfileExtra, boolean areContactsAvailable) {
         final DisplayOptionsPreferenceFragment fragment = new DisplayOptionsPreferenceFragment();
         final Bundle args = new Bundle();
         args.putString(ARG_NEW_LOCAL_PROFILE, newLocalProfileExtra);
@@ -201,7 +190,8 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(
+            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         // Wrap the preference view in a FrameLayout so we can show a snackbar
         mRootView = new FrameLayout(getActivity());
         final View list = super.onCreateView(inflater, mRootView, savedInstanceState);
@@ -214,9 +204,10 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
         super.onViewCreated(view, savedInstanceState);
 
         mSaveServiceListener = new SaveServiceResultListener();
-        LocalBroadcastManager.getInstance(getActivity()).registerReceiver(
-                mSaveServiceListener,
-                new IntentFilter(SimImportService.BROADCAST_SIM_IMPORT_COMPLETE));
+        LocalBroadcastManager.getInstance(getActivity())
+                .registerReceiver(
+                        mSaveServiceListener,
+                        new IntentFilter(SimImportService.BROADCAST_SIM_IMPORT_COMPLETE));
 
         ListView lv = view.findViewById(android.R.id.list);
         if (lv != null) {
@@ -287,13 +278,15 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
         mRootView = null;
     }
 
-    public void updateMyInfoPreference(boolean hasProfile, String displayName, long contactId,
-            int displayNameSource) {
-        final CharSequence summary = !hasProfile ?
-                getString(R.string.set_up_profile) :
-                displayNameSource == DisplayNameSources.PHONE ?
-                BidiFormatter.getInstance().unicodeWrap(displayName, TextDirectionHeuristics.LTR) :
-                displayName;
+    public void updateMyInfoPreference(
+            boolean hasProfile, String displayName, long contactId, int displayNameSource) {
+        final CharSequence summary =
+                !hasProfile
+                        ? getString(R.string.set_up_profile)
+                        : displayNameSource == DisplayNameSources.PHONE
+                                ? BidiFormatter.getInstance()
+                                        .unicodeWrap(displayName, TextDirectionHeuristics.LTR)
+                                : displayName;
         mMyInfoPreference.setSummary(summary);
         mHasProfile = hasProfile;
         mProfileContactId = contactId;
@@ -320,10 +313,14 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
             getPreferenceScreen().removePreference(findPreference(KEY_DISPLAY_ORDER));
         }
 
-        final boolean isPhone = TelephonyManagerCompat.isVoiceCapable(
-                (TelephonyManager) getContext().getSystemService(Context.TELEPHONY_SERVICE));
-        final boolean showBlockedNumbers = isPhone && ContactsUtils.FLAG_N_FEATURE
-                && BlockedNumberContract.canCurrentUserBlockNumbers(getContext());
+        final boolean isPhone =
+                TelephonyManagerCompat.isVoiceCapable(
+                        (TelephonyManager)
+                                getContext().getSystemService(Context.TELEPHONY_SERVICE));
+        final boolean showBlockedNumbers =
+                isPhone
+                        && ContactsUtils.FLAG_N_FEATURE
+                        && BlockedNumberContract.canCurrentUserBlockNumbers(getContext());
         if (!showBlockedNumbers) {
             getPreferenceScreen().removePreference(findPreference(KEY_BLOCKED_NUMBERS));
         }
@@ -337,8 +334,7 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
     public void onAccountsLoaded(List<AccountInfo> accounts) {
         // Hide accounts preferences if no writable accounts exist
         this.accounts = accounts;
-        final Preference defaultAccountPreference =
-                findPreference(KEY_DEFAULT_ACCOUNT);
+        final Preference defaultAccountPreference = findPreference(KEY_DEFAULT_ACCOUNT);
         defaultAccountPreference.setSummary(getDefaultAccountSummary());
     }
 
@@ -380,7 +376,9 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
             ImportDialogFragment.show(getFragmentManager());
             return true;
         } else if (KEY_EXPORT.equals(prefKey)) {
-            ExportDialogFragment.show(getFragmentManager(), ContactsPreferenceActivity.class,
+            ExportDialogFragment.show(
+                    getFragmentManager(),
+                    ContactsPreferenceActivity.class,
                     ExportDialogFragment.EXPORT_MODE_ALL_CONTACTS);
             return true;
         } else if (KEY_MY_INFO.equals(prefKey)) {
@@ -394,12 +392,14 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
             }
             return true;
         } else if (KEY_ACCOUNTS.equals(prefKey)) {
-            ImplicitIntentsUtil.startActivityOutsideApp(getContext(),
-                    ImplicitIntentsUtil.getIntentForAddingAccount());
+            ImplicitIntentsUtil.startActivityOutsideApp(
+                    getContext(), ImplicitIntentsUtil.getIntentForAddingAccount());
             return true;
         } else if (KEY_BLOCKED_NUMBERS.equals(prefKey)) {
-            final Intent intent = TelecomManagerUtil.createManageBlockedNumbersIntent(
-                    (TelecomManager) getContext().getSystemService(Context.TELECOM_SERVICE));
+            final Intent intent =
+                    TelecomManagerUtil.createManageBlockedNumbersIntent(
+                            (TelecomManager)
+                                    getContext().getSystemService(Context.TELECOM_SERVICE));
             startActivity(intent);
             return true;
         } else if (KEY_CUSTOM_CONTACTS_FILTER.equals(prefKey)) {
@@ -408,12 +408,8 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
             AccountFilterUtil.startAccountFilterActivityForResult(
                     this, REQUEST_CODE_CUSTOM_CONTACTS_FILTER, filter);
         } else if (KEY_DEFAULT_ACCOUNT.equals(prefKey)) {
-            String packageName = getSetDefaultAccountActivityPackage();
             Intent intent = new Intent(Settings.ACTION_SET_DEFAULT_ACCOUNT);
-            if (packageName != null) {
-                intent.setPackage(packageName);
-                startActivityForResult(intent, REQUEST_CODE_SET_DEFAULT_ACCOUNT_CP2);
-            }
+            startActivityForResult(intent, REQUEST_CODE_SET_DEFAULT_ACCOUNT_CP2);
         }
         return false;
     }
@@ -425,8 +421,7 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
             AccountFilterUtil.handleAccountFilterResult(
                     ContactListFilterController.getInstance(getContext()), resultCode, data);
             setCustomContactsFilterSummary();
-        } else if (requestCode == REQUEST_CODE_SET_DEFAULT_ACCOUNT_CP2
-                && resultCode == Activity.RESULT_OK) {
+        } else if (requestCode == REQUEST_CODE_SET_DEFAULT_ACCOUNT_CP2) {
             final Preference defaultAccountPreference = findPreference(KEY_DEFAULT_ACCOUNT);
             if (defaultAccountPreference != null) {
                 defaultAccountPreference.setSummary(getDefaultAccountSummary());
@@ -442,8 +437,8 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
             final ContactListFilter filter =
                     ContactListFilterController.getInstance(getContext()).getPersistedFilter();
             if (filter != null) {
-                if (filter.filterType == ContactListFilter.FILTER_TYPE_DEFAULT ||
-                        filter.filterType == ContactListFilter.FILTER_TYPE_ALL_ACCOUNTS) {
+                if (filter.filterType == ContactListFilter.FILTER_TYPE_DEFAULT
+                        || filter.filterType == ContactListFilter.FILTER_TYPE_ALL_ACCOUNTS) {
                     customFilterPreference.setSummary(R.string.list_filter_all_accounts);
                 } else if (filter.filterType == ContactListFilter.FILTER_TYPE_CUSTOM) {
                     customFilterPreference.setSummary(R.string.listCustomView);
@@ -457,8 +452,8 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
     private CharSequence getDefaultAccountSummary() {
         ContactsPreferences preferences = new ContactsPreferences(getContext());
         AccountWithDataSet defaultAccountWithDataSet = preferences.getDefaultAccount();
-        AccountInfo defaultAccountInfo = AccountInfo.getAccount(
-                accounts, defaultAccountWithDataSet);
+        AccountInfo defaultAccountInfo =
+                AccountInfo.getAccount(accounts, defaultAccountWithDataSet);
         if (defaultAccountInfo != null) {
             return defaultAccountInfo.getNameLabel();
         } else {
@@ -466,49 +461,33 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
         }
     }
 
-    private String getSetDefaultAccountActivityPackage() {
-        // Only preloaded Contacts App has the permission to call setDefaultAccount.
-        Intent intent = new Intent(Settings.ACTION_SET_DEFAULT_ACCOUNT);
-        PackageManager packageManager = getContext().getPackageManager();
-        List<ResolveInfo> resolveInfos = packageManager.queryIntentActivities(intent, 0);
-        for (ResolveInfo resolveInfo : resolveInfos) {
-            String packageName = resolveInfo.activityInfo.packageName;
-            if (packageManager.checkPermission(
-                    android.Manifest.permission.SET_DEFAULT_ACCOUNT_FOR_CONTACTS, packageName)
-                    == PackageManager.PERMISSION_GRANTED) {
-                return packageName;
-            }
-        }
-        return null;
-    }
-
     private class SaveServiceResultListener extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
             final long now = System.currentTimeMillis();
-            final long opStart = intent.getLongExtra(
-                    SimImportService.EXTRA_OPERATION_REQUESTED_AT_TIME, now);
+            final long opStart =
+                    intent.getLongExtra(SimImportService.EXTRA_OPERATION_REQUESTED_AT_TIME, now);
 
             // If it's been over 30 seconds the user is likely in a different context so suppress
             // the toast message.
-            if (now - opStart > 30*1000) return;
+            if (now - opStart > 30 * 1000) return;
 
-            final int code = intent.getIntExtra(SimImportService.EXTRA_RESULT_CODE,
-                    SimImportService.RESULT_UNKNOWN);
+            final int code =
+                    intent.getIntExtra(
+                            SimImportService.EXTRA_RESULT_CODE, SimImportService.RESULT_UNKNOWN);
             final int count = intent.getIntExtra(SimImportService.EXTRA_RESULT_COUNT, -1);
             if (code == SimImportService.RESULT_SUCCESS && count > 0) {
-                MessageFormat msgFormat = new MessageFormat(
-                    getResources().getString(R.string.sim_import_success_toast_fmt),
-                    Locale.getDefault());
+                MessageFormat msgFormat =
+                        new MessageFormat(
+                                getResources().getString(R.string.sim_import_success_toast_fmt),
+                                Locale.getDefault());
                 Map<String, Object> arguments = new HashMap<>();
                 arguments.put("count", count);
-                Snackbar.make(mRootView, msgFormat.format(arguments),
-                        Snackbar.LENGTH_LONG).show();
+                Snackbar.make(mRootView, msgFormat.format(arguments), Snackbar.LENGTH_LONG).show();
             } else if (code == SimImportService.RESULT_FAILURE) {
-                Snackbar.make(mRootView, R.string.sim_import_failed_toast,
-                        Snackbar.LENGTH_LONG).show();
+                Snackbar.make(mRootView, R.string.sim_import_failed_toast, Snackbar.LENGTH_LONG)
+                        .show();
             }
         }
     }
 }
-
